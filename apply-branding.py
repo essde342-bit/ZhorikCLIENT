@@ -103,7 +103,7 @@ new_card = '''    private static void drawWatermarkCard(class_332 context, int x
         GuiRender.rect(context, x, y, cardWidth, cardHeight, 5.0f, background);
         GuiRender.rect(context, x, y, 2.0f, cardHeight, 1.0f, accent);
         context.method_25290(net.minecraft.class_1921::method_62277, ZHORIK_LOGO,
-                x + 5, y + 5, 0.0f, 0.0f, logoWidth, logoHeight, 128, 74);
+                x + 5, y + 5, 0.0f, 0.0f, logoWidth, logoHeight, 96, 56);
         AetherText.draw(context, value, x + 5 + logoWidth + 5, y + 4,
                 0xFFEAF2F8, 10, true);
         GuiRender.setAlpha(1.0f);
