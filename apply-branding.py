@@ -135,7 +135,7 @@ new_card = '''    private static void drawWatermarkCard(class_332 context, int x
 '''
 client_source = client_file.read_text(encoding="utf-8")
 card_pattern = re.compile(
-    r"    private static void drawHudCard\\([^)]*\\)\\s*\\{.*?\\n    \\}",
+    r"    private static void drawHudCard\([^)]*\)\s*\{.*?\n    \}",
     re.DOTALL,
 )
 if card_pattern.search(client_source):
