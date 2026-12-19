@@ -126,7 +126,9 @@ replace_once(feature, '            case OFFHAND -> PanelConfig.showOffhand;', ""
             case AURA_PRIORITY -> PanelConfig.killAuraPriority != 0;
             case AURA_CRITS -> PanelConfig.killAuraCritMode != 2;
             case AURA_ROTATION -> PanelConfig.killAuraRotationMode != 3;""", "combat feature state")
-replace_once(feature, '            case OFFHAND -> PanelConfig.showOffhand = enabled;', """            case OFFHAND -> PanelConfig.showOffhand = enabled;
+replace_once(feature, '''            case OFFHAND -> PanelConfig.showOffhand = enabled;
+        }
+        PanelConfig.save();''', """            case OFFHAND -> PanelConfig.showOffhand = enabled;
             case KILLAURA -> {
                 PanelConfig.killAuraEnabled = enabled;
                 KillAura.INSTANCE.setEnabled(enabled);
@@ -141,7 +143,8 @@ replace_once(feature, '            case OFFHAND -> PanelConfig.showOffhand = ena
         }
         if (category == Category.COMBAT && this != KILLAURA) {
             AetherPanelClient.applyKillAuraSettings();
-        }""", "combat feature actions")
+        }
+        PanelConfig.save();""", "combat feature actions")
 replace_once(feature, '    boolean matches(String query) {', """    String displayLabel() {
         return switch (this) {
             case AURA_RANGE -> "Range: " + String.format(Locale.ROOT, "%.1f", PanelConfig.killAuraRange);
