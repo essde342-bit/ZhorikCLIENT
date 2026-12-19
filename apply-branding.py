@@ -51,8 +51,6 @@ replace_once(search_file, "float textY = y + 6.0f;",
               "float textY = y + 5.0f;", "search text position")
 
 screen_file = find_one("PanelScreen.java")
-replace_once(screen_file, 'super(class_2561.method_43470("Aether Panel"));',
-              'super(class_2561.method_43470("ZhorikClient"));', "screen title")
 replace_once(screen_file, "AetherText.width(nothingFound, 9, false)",
               "AetherText.width(nothingFound, 10, false)", "empty search measurement")
 replace_once(screen_file, "GuiRender.fade(GuiTheme.TEXT_DIM), 9, false);",
