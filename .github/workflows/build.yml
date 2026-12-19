@@ -11,49 +11,38 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.12'
-
       - name: Extract project
         run: unzip -q AetherPanel-1.21.4-v1.2.0-source.zip
-
       - name: Apply Redwire ClickGUI port
         run: base64 --decode redwire-gui.patch.gz.b64 | gzip -d | git apply
-
       - name: Apply antialiased GUI renderer
         run: base64 --decode smooth-render.patch.gz.b64 | gzip -d | git apply
-
       - name: Set product name to ZhorikClient
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import json
           import re
-
           root = Path("AetherPanel-1.21.4")
           if not root.is_dir():
               raise SystemExit(f"Project directory not found: {root}")
-
           props = root / "gradle.properties"
           if props.exists():
               lines = props.read_text(encoding="utf-8").splitlines()
-              values = {
-                  "mod_name": "ZhorikClient",
-                  "archives_base_name": "ZhorikClient",
-              }
+              values = {"mod_name": "ZhorikClient", "archives_base_name": "ZhorikClient"}
               seen = set()
               updated = []
               for line in lines:
-                  match = re.match(r"^\s*([A-Za-z0-9_.-]+)\s*=", line)
+                  match = re.match(r"^\\s*([A-Za-z0-9_.-]+)\\s*=", line)
                   key = match.group(1) if match else None
                   if key in values:
                       updated.append(f"{key}={values[key]}")
@@ -63,34 +52,27 @@ jobs:
               for key, value in values.items():
                   if key not in seen:
                       updated.append(f"{key}={value}")
-              props.write_text("\n".join(updated) + "\n", encoding="utf-8")
-
+              props.write_text("\\n".join(updated) + "\\n", encoding="utf-8")
           metadata_files = list(root.rglob("fabric.mod.json"))
           if not metadata_files:
               raise SystemExit("fabric.mod.json was not found")
           for metadata in metadata_files:
               data = json.loads(metadata.read_text(encoding="utf-8"))
               data["name"] = "ZhorikClient"
-              metadata.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
+              metadata.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           for settings in (root / "settings.gradle", root / "settings.gradle.kts"):
               if settings.exists():
                   content = settings.read_text(encoding="utf-8")
-                  content = re.sub(
-                      r'(?m)^\s*rootProject\.name\s*=\s*["\'][^"\']*["\']',
-                      'rootProject.name = "ZhorikClient"',
-                      content,
-                  )
+                  content = re.sub(r"(?m)^\\s*rootProject\\.name\\s*=.*$", 'rootProject.name = "ZhorikClient"', content)
                   settings.write_text(content, encoding="utf-8")
           PY
-
       - name: Improve UI typography and add watermark logo
         run: python3 apply-branding.py
-
+      - name: Integrate KillAura combat module
+        run: python3 integrate-killaura.py
       - name: Build ZhorikClient
         working-directory: AetherPanel-1.21.4
         run: gradle --no-daemon build
-
       - name: Upload ZhorikClient JAR
         uses: actions/upload-artifact@v4
         with:
