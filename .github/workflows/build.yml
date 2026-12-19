@@ -84,6 +84,9 @@ jobs:
                   settings.write_text(content, encoding="utf-8")
           PY
 
+      - name: Improve UI typography and add watermark logo
+        run: python3 apply-branding.py
+
       - name: Build ZhorikClient
         working-directory: AetherPanel-1.21.4
         run: gradle --no-daemon build
