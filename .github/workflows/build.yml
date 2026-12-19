@@ -29,6 +29,9 @@ jobs:
       - name: Apply Redwire ClickGUI port
         run: base64 --decode redwire-gui.patch.gz.b64 | gzip -d | git apply
 
+      - name: Apply antialiased GUI renderer
+        run: base64 --decode smooth-render.patch.gz.b64 | gzip -d | git apply
+
       - name: Build mod
         working-directory: AetherPanel-1.21.4
         run: gradle --no-daemon build
