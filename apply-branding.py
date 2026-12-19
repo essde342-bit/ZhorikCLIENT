@@ -57,16 +57,23 @@ replace_once(screen_file, "GuiRender.fade(GuiTheme.TEXT_DIM), 9, false);",
               "GuiRender.fade(GuiTheme.TEXT_DIM), 10, false);", "empty search drawing")
 
 client_file = find_one("AetherPanelClient.java")
-replace_once(client_file, "import net.minecraft.class_332;",
-              "import net.minecraft.class_332;\nimport net.minecraft.class_2960;",
-              "logo identifier import")
-replace_once(client_file,
-    "public final class AetherPanelClient implements ClientModInitializer {\n    private static class_304 openPanelKey;",
-    "public final class AetherPanelClient implements ClientModInitializer {\n"
-    "    private static final class_2960 ZHORIK_LOGO = class_2960.method_60655(\n"
-    "            \"aetherpanel\", \"textures/gui/zhorik_logo.png\");\n"
-    "    private static class_304 openPanelKey;",
-    "logo texture identifier")
+client_text = client_file.read_text(encoding="utf-8")
+if "import net.minecraft.class_2960;" not in client_text:
+    package_line = "package dev.aether.panel;"
+    if package_line not in client_text:
+        raise SystemExit("Package declaration not found in AetherPanelClient.java")
+    client_text = client_text.replace(package_line,
+        package_line + "\\n\\nimport net.minecraft.class_2960;", 1)
+    client_file.write_text(client_text, encoding="utf-8")
+
+if "ZHORIK_LOGO" not in client_text:
+    class_line = "public final class AetherPanelClient implements ClientModInitializer {"
+    if class_line not in client_text:
+        raise SystemExit("AetherPanelClient class declaration not found")
+    client_text = client_text.replace(class_line,
+        class_line + "\\n    private static final class_2960 ZHORIK_LOGO = class_2960.method_60655(\\n"
+        "            \\"aetherpanel\\", \\"textures/gui/zhorik_logo.png\\");", 1)
+    client_file.write_text(client_text, encoding="utf-8")
 replace_once(client_file,
     '            drawHudCard(context, "AETHER", x, y, accent);',
     '            drawWatermarkCard(context, x, y, accent);',
