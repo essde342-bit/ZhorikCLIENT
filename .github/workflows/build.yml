@@ -1,0 +1,36 @@
+name: Build Aether Panel
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Extract project
+        run: unzip -q AetherPanel-1.21.4-v1.2.0-source.zip
+
+      - name: Build mod
+        working-directory: AetherPanel-1.21.4
+        run: gradle --no-daemon build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: aether-panel-1.21.4
+          path: AetherPanel-1.21.4/build/libs/*.jar
