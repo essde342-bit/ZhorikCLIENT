@@ -63,16 +63,19 @@ if "import net.minecraft.class_2960;" not in client_text:
     if package_line not in client_text:
         raise SystemExit("Package declaration not found in AetherPanelClient.java")
     client_text = client_text.replace(package_line,
-        package_line + "\\n\\nimport net.minecraft.class_2960;", 1)
+        package_line + chr(10) + chr(10) + "import net.minecraft.class_2960;", 1)
     client_file.write_text(client_text, encoding="utf-8")
 
 if "ZHORIK_LOGO" not in client_text:
     class_line = "public final class AetherPanelClient implements ClientModInitializer {"
     if class_line not in client_text:
         raise SystemExit("AetherPanelClient class declaration not found")
-    client_text = client_text.replace(class_line,
-        class_line + "\\n    private static final class_2960 ZHORIK_LOGO = class_2960.method_60655(\\n"
-        "            \\"aetherpanel\\", \\"textures/gui/zhorik_logo.png\\");", 1)
+    field = (
+        "    private static final class_2960 ZHORIK_LOGO = class_2960.method_60655("
+        + chr(10) + "            " + chr(34) + "aetherpanel" + chr(34)
+        + ", " + chr(34) + "textures/gui/zhorik_logo.png" + chr(34) + ");"
+    )
+    client_text = client_text.replace(class_line, class_line + chr(10) + field, 1)
     client_file.write_text(client_text, encoding="utf-8")
 replace_once(client_file,
     '            drawHudCard(context, "AETHER", x, y, accent);',
