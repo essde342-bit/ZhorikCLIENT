@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 from pathlib import Path
 
 PROJECT = Path("AetherPanel-1.21.4")
@@ -132,7 +133,17 @@ new_card = '''    private static void drawWatermarkCard(class_332 context, int x
         GuiRender.setAlpha(1.0f);
     }
 '''
-replace_once(client_file, old_card, new_card, "watermark and HUD card renderers")
+client_source = client_file.read_text(encoding="utf-8")
+card_pattern = re.compile(
+    r"    private static void drawHudCard\\([^)]*\\)\\s*\\{.*?\\n    \\}",
+    re.DOTALL,
+)
+if card_pattern.search(client_source):
+    client_source = card_pattern.sub(lambda _: new_card.rstrip(), client_source, count=1)
+    client_file.write_text(client_source, encoding="utf-8")
+elif "drawWatermarkCard" not in client_source:
+    raise SystemExit("Could not locate drawHudCard method in AetherPanelClient.java")
+
 
 metadata_files = list(PROJECT.rglob("fabric.mod.json"))
 if len(metadata_files) != 1:
