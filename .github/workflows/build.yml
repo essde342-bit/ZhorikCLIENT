@@ -42,7 +42,7 @@ jobs:
               seen = set()
               updated = []
               for line in lines:
-                  match = re.match(r"^\\s*([A-Za-z0-9_.-]+)\\s*=", line)
+                  match = re.match(r"^\s*([A-Za-z0-9_.-]+)\s*=", line)
                   key = match.group(1) if match else None
                   if key in values:
                       updated.append(f"{key}={values[key]}")
@@ -52,18 +52,18 @@ jobs:
               for key, value in values.items():
                   if key not in seen:
                       updated.append(f"{key}={value}")
-              props.write_text("\\n".join(updated) + "\\n", encoding="utf-8")
+              props.write_text("\n".join(updated) + "\n", encoding="utf-8")
           metadata_files = list(root.rglob("fabric.mod.json"))
           if not metadata_files:
               raise SystemExit("fabric.mod.json was not found")
           for metadata in metadata_files:
               data = json.loads(metadata.read_text(encoding="utf-8"))
               data["name"] = "ZhorikClient"
-              metadata.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              metadata.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           for settings in (root / "settings.gradle", root / "settings.gradle.kts"):
               if settings.exists():
                   content = settings.read_text(encoding="utf-8")
-                  content = re.sub(r"(?m)^\\s*rootProject\\.name\\s*=.*$", 'rootProject.name = "ZhorikClient"', content)
+                  content = re.sub(r"(?m)^\s*rootProject\.name\s*=.*$", 'rootProject.name = "ZhorikClient"', content)
                   settings.write_text(content, encoding="utf-8")
           PY
       - name: Improve UI typography and add watermark logo
