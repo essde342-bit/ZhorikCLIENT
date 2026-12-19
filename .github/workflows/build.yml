@@ -2,6 +2,7 @@ name: Build Aether Panel
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
@@ -24,6 +25,9 @@ jobs:
 
       - name: Extract project
         run: unzip -q AetherPanel-1.21.4-v1.2.0-source.zip
+
+      - name: Apply Redwire ClickGUI port
+        run: base64 --decode redwire-gui.patch.gz.b64 | gzip -d | git apply
 
       - name: Build mod
         working-directory: AetherPanel-1.21.4
